@@ -7,6 +7,9 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   test-and-build:
     runs-on: windows-latest
@@ -38,6 +41,14 @@ jobs:
       - name: Build WinUI 3 App (ARM64)
         run: dotnet build src/Twofold.App/Twofold.App.csproj -c Release -p:Platform=ARM64
 
+      - name: Build .exe Installer (Inno Setup x64)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+          ./installer/build-exe.ps1 -Configuration Release
+
       - name: Package MSIX (x64)
         shell: pwsh
         env:
@@ -52,11 +63,13 @@ jobs:
             ./installer/build-msix.ps1 -Platform x64 -Configuration Release
           }
 
-      - name: Upload MSIX & SHA-256 artifacts
+      - name: Upload Release Artifacts (.exe & .msix)
         uses: actions/upload-artifact@v4
         with:
-          name: Twofold-Windows-x64-MSIX
+          name: Twofold-Windows-x64-Installers
           path: |
+            installer/output/Twofold-Setup-*.exe
+            installer/output/Twofold-Setup-*.exe.sha256
             installer/output/**/*.msix
             installer/output/**/*.msix.sha256
 
@@ -65,6 +78,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
+            installer/output/Twofold-Setup-*.exe
+            installer/output/Twofold-Setup-*.exe.sha256
             installer/output/**/*.msix
             installer/output/**/*.msix.sha256
           generate_release_notes: true
