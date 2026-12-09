@@ -137,7 +137,21 @@ public sealed class TrayIconManager : IDisposable
 
             GetCursorPos(out var pt);
             SetForegroundWindow(_hwnd);
-            TrackPopupMenuEx(menu, 0x0100 /* TPM_RIGHTBUTTON */, pt.X, pt.Y, _hwnd, IntPtr.Zero);
+            int cmd = TrackPopupMenuEx(menu, 0x0100 /* TPM_RETURNCMD */ | 0x0002 /* TPM_RIGHTBUTTON */, pt.X, pt.Y, _hwnd, IntPtr.Zero);
+            PostMessageW(_hwnd, 0x0000 /* WM_NULL */, IntPtr.Zero, IntPtr.Zero);
+
+            switch ((uint)cmd)
+            {
+                case CmdOpenDashboard:
+                    OpenDashboardRequested?.Invoke();
+                    break;
+                case CmdQuickPopup:
+                    ToggleCompactPopupRequested?.Invoke();
+                    break;
+                case CmdExit:
+                    ExitRequested?.Invoke();
+                    break;
+            }
         }
         finally
         {
@@ -261,4 +275,7 @@ public sealed class TrayIconManager : IDisposable
 
     [DllImport("user32.dll")]
     private static extern int TrackPopupMenuEx(IntPtr hMenu, uint fuFlags, int x, int y, IntPtr hWnd, IntPtr lptpm);
+
+    [DllImport("user32.dll")]
+    private static extern bool PostMessageW(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
 }

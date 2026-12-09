@@ -18,6 +18,7 @@ public partial class App : Application
     private MainWindow? _mainWindow;
     private CompactPopupWindow? _compactPopup;
     private bool _isExplicitExit;
+    private bool _cleanedUp;
 
     public App()
     {
@@ -149,15 +150,20 @@ public partial class App : Application
         _isExplicitExit = true;
         CleanupAndExit();
         Exit();
+        Environment.Exit(0);
     }
 
     private void CleanupAndExit()
     {
+        if (_cleanedUp)
+            return;
+        _cleanedUp = true;
+
         _otpTimer?.Stop();
         _trayIcon?.Dispose();
         _singleInstance?.Dispose();
-        _compactPopup?.Close();
-        _mainWindow?.Close();
+        try { _compactPopup?.Close(); } catch { }
+        try { _mainWindow?.Close(); } catch { }
         _serviceProvider?.Dispose();
     }
 }
