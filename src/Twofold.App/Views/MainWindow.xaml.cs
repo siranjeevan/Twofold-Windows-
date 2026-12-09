@@ -1,8 +1,10 @@
+using System.Runtime.InteropServices;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Twofold.App.ViewModels;
 using Windows.Graphics;
+using WinRT.Interop;
 
 namespace Twofold.App.Views;
 
@@ -16,7 +18,9 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
 
-        AppWindow.Resize(new SizeInt32(960, 680));
+        uint dpi = GetDpiForWindow(WindowNative.GetWindowHandle(this));
+        double scale = dpi > 0 ? dpi / 96.0 : 1.0;
+        AppWindow.Resize(new SizeInt32((int)Math.Round(960 * scale), (int)Math.Round(680 * scale)));
         string iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
         if (File.Exists(iconPath))
         {
@@ -96,4 +100,7 @@ public sealed partial class MainWindow : Window
     {
         await ViewModel.UnlockWithWindowsHelloAsync();
     }
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hwnd);
 }

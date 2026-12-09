@@ -1,13 +1,19 @@
+using System.Runtime.InteropServices;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Twofold.App.ViewModels;
 using Windows.Graphics;
+using WinRT.Interop;
 
 namespace Twofold.App.Views;
 
 public sealed partial class CompactPopupWindow : Window
 {
+    private const int LogicalWidth = 400;
+    private const int LogicalHeight = 520;
+    private const int LogicalMargin = 12;
+
     private readonly Action _openDashboard;
     private bool _isVisible;
 
@@ -27,11 +33,28 @@ public sealed partial class CompactPopupWindow : Window
             presenter.SetBorderAndTitleBar(true, false);
         }
 
-        AppWindow.Resize(new SizeInt32(370, 480));
+        ResizeToDpi();
         Activated += CompactPopupWindow_Activated;
     }
 
     public MainViewModel ViewModel { get; }
+
+    private double GetDpiScale()
+    {
+        IntPtr hwnd = WindowNative.GetWindowHandle(this);
+        uint dpi = GetDpiForWindow(hwnd);
+        return dpi > 0 ? dpi / 96.0 : 1.0;
+    }
+
+    private (int Width, int Height, int Margin) ResizeToDpi()
+    {
+        double scale = GetDpiScale();
+        int width = (int)Math.Round(LogicalWidth * scale);
+        int height = (int)Math.Round(LogicalHeight * scale);
+        int margin = (int)Math.Round(LogicalMargin * scale);
+        AppWindow.Resize(new SizeInt32(width, height));
+        return (width, height, margin);
+    }
 
     public void ToggleNearTray()
     {
@@ -41,20 +64,18 @@ public sealed partial class CompactPopupWindow : Window
             return;
         }
 
+        var (width, height, margin) = ResizeToDpi();
         var displayArea = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary);
         var workArea = displayArea.WorkArea;
-        int x = workArea.X + workArea.Width - 370 - 12;
-        int y = workArea.Y + workArea.Height - 480 - 12;
+        int x = Math.Max(workArea.X + margin, workArea.X + workArea.Width - width - margin);
+        int y = Math.Max(workArea.Y + margin, workArea.Y + workArea.Height - height - margin);
         AppWindow.Move(new PointInt32(x, y));
 
         AppWindow.Show();
         Activate();
-        SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
+        SetForegroundWindow(WindowNative.GetWindowHandle(this));
         _isVisible = true;
     }
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool SetForegroundWindow(IntPtr hWnd);
 
     public void HidePopup()
     {
@@ -101,4 +122,10 @@ public sealed partial class CompactPopupWindow : Window
     {
         await ViewModel.UnlockWithWindowsHelloAsync();
     }
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hwnd);
 }
