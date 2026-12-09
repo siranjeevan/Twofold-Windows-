@@ -12,6 +12,7 @@ TestResults/
 
 # MSIX & Release Build Outputs
 installer/output/
+installer/publish-*/
 AppPackages/
 BundleArtifacts/
 *.msix
