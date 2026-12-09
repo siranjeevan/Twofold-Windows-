@@ -19,12 +19,13 @@ $isccCandidates = @(
 if (-not $isccCandidates) {
     throw "Inno Setup 6 (ISCC.exe) not found. Install via: winget install JRSoftware.InnoSetup --scope user"
 }
-$iscc = $isccCandidates[0]
+$iscc = @($isccCandidates)[0]
 
 Write-Host "Publishing self-contained win-x64 build..."
 & $dotnet publish $appProj `
     -c $Configuration `
     -r win-x64 `
+    --self-contained true `
     -p:Platform=x64 `
     -p:WindowsPackageType=None `
     -p:WindowsAppSDKSelfContained=true `

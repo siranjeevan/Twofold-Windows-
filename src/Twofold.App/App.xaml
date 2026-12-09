@@ -13,6 +13,7 @@
             <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
             <converters:BoolToVisibilityConverter x:Key="InverseBoolToVisibility" Invert="True" />
             <converters:StringToVisibilityConverter x:Key="StringToVisibility" />
+            <converters:StringToBoolConverter x:Key="StringToBool" />
 
             <FontFamily x:Key="OtpMonoFont">Cascadia Mono, Consolas, Courier New</FontFamily>
         </ResourceDictionary>

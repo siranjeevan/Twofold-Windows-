@@ -22,6 +22,20 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+        UnhandledException += (_, e) =>
+        {
+            try
+            {
+                string logDir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Twofold");
+                Directory.CreateDirectory(logDir);
+                File.AppendAllText(
+                    Path.Combine(logDir, "startup-error.log"),
+                    $"[{DateTimeOffset.Now:O}] {e.Message}\n{e.Exception}\n\n");
+            }
+            catch { }
+        };
     }
 
     public static new App Current => (App)Application.Current;
@@ -85,7 +99,11 @@ public partial class App : Application
         _compactPopup?.HidePopup();
         _mainWindow.AppWindow.Show();
         _mainWindow.Activate();
+        SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(_mainWindow));
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
 
     private void ToggleCompactPopup()
     {

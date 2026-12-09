@@ -49,8 +49,12 @@ public sealed partial class CompactPopupWindow : Window
 
         AppWindow.Show();
         Activate();
+        SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
         _isVisible = true;
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
 
     public void HidePopup()
     {
@@ -75,6 +79,14 @@ public sealed partial class CompactPopupWindow : Window
     private async void PopupList_ItemClick(object sender, ItemClickEventArgs e)
     {
         if (e.ClickedItem is AccountCardViewModel card)
+        {
+            await ViewModel.CopyCodeAsync(card);
+        }
+    }
+
+    private async void CopyPopupButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: AccountCardViewModel card })
         {
             await ViewModel.CopyCodeAsync(card);
         }

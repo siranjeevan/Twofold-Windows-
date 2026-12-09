@@ -68,7 +68,7 @@
         <!-- Status Feedback -->
         <InfoBar
             Grid.Row="2"
-            IsOpen="{x:Bind ViewModel.StatusBannerMessage, Mode=OneWay, Converter={StaticResource StringToVisibility}, ConverterParameter=bool}"
+            IsOpen="{x:Bind ViewModel.StatusBannerMessage, Mode=OneWay, Converter={StaticResource StringToBool}}"
             Visibility="{x:Bind ViewModel.StatusBannerMessage, Mode=OneWay, Converter={StaticResource StringToVisibility}}"
             Severity="Success"
             Message="{x:Bind ViewModel.StatusBannerMessage, Mode=OneWay}"
