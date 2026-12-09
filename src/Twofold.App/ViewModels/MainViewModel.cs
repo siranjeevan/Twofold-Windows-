@@ -73,7 +73,14 @@ public sealed partial class MainViewModel : ObservableObject
     public async Task InitializeAsync()
     {
         Settings = await _settingsService.LoadAsync();
+        bool hasStartupPref = await _settingsService.HasStartAtLoginPreferenceAsync();
         bool startupActual = await _startupService.IsEnabledAsync();
+
+        if (!hasStartupPref && Settings.StartAtLogin && !startupActual)
+        {
+            startupActual = await _startupService.SetEnabledAsync(true);
+        }
+
         if (startupActual != Settings.StartAtLogin)
         {
             Settings = Settings with { StartAtLogin = startupActual };

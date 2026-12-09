@@ -13,7 +13,7 @@ public sealed record AppSettings
     public int ClipboardClearSeconds { get; init; } = 30; // 0 = disabled
     public bool MinimizeToTray { get; init; } = true;
     public bool RequireWindowsHello { get; init; } = false;
-    public bool StartAtLogin { get; init; } = false;
+    public bool StartAtLogin { get; init; } = true;
 }
 
 public sealed class SettingsService
@@ -45,9 +45,12 @@ public sealed class SettingsService
             ClipboardClearSeconds = int.TryParse(clipStr, out int c) && c >= 0 ? c : 30,
             MinimizeToTray = !bool.TryParse(trayStr, out bool m) || m,
             RequireWindowsHello = bool.TryParse(helloStr, out bool h) && h,
-            StartAtLogin = bool.TryParse(startupStr, out bool s) && s
+            StartAtLogin = !bool.TryParse(startupStr, out bool s) || s
         };
     }
+
+    public async Task<bool> HasStartAtLoginPreferenceAsync(CancellationToken ct = default) =>
+        await _repository.GetSettingAsync(StartAtLoginKey, ct) is not null;
 
     public async Task SaveAsync(AppSettings settings, CancellationToken ct = default)
     {
