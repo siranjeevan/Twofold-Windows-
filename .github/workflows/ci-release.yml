@@ -1,0 +1,70 @@
+name: Twofold Windows CI & Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore Twofold.Windows.slnx
+
+      - name: Run Core unit tests (RFC 4226 / RFC 6238 / RFC 4648 / Parsers)
+        run: dotnet test tests/Twofold.Core.Tests/Twofold.Core.Tests.csproj -c Release --no-restore --verbosity normal
+
+      - name: Run Security tests (DPAPI / Backup / Clipboard / Malformed QR)
+        run: dotnet test tests/Twofold.Security.Tests/Twofold.Security.Tests.csproj -c Release --no-restore --verbosity normal
+
+      - name: Run Integration tests (SQLite / HOTP / Batch Import / QR Round-trip)
+        run: dotnet test tests/Twofold.Integration.Tests/Twofold.Integration.Tests.csproj -c Release --no-restore --verbosity normal
+
+      - name: Build WinUI 3 App (x64)
+        run: dotnet build src/Twofold.App/Twofold.App.csproj -c Release -p:Platform=x64
+
+      - name: Build WinUI 3 App (ARM64)
+        run: dotnet build src/Twofold.App/Twofold.App.csproj -c Release -p:Platform=ARM64
+
+      - name: Package MSIX (x64)
+        shell: pwsh
+        env:
+          MSIX_CERT_B64: ${{ secrets.MSIX_SIGNING_CERT_BASE64 }}
+          MSIX_CERT_PWD: ${{ secrets.MSIX_SIGNING_CERT_PASSWORD }}
+        run: |
+          if (-not [string]::IsNullOrWhiteSpace($env:MSIX_CERT_B64)) {
+            $certPath = "$env:RUNNER_TEMP\twofold-signing.pfx"
+            [IO.File]::WriteAllBytes($certPath, [Convert]::FromBase64String($env:MSIX_CERT_B64))
+            ./installer/build-msix.ps1 -Platform x64 -Configuration Release -CertPath $certPath -CertPassword $env:MSIX_CERT_PWD
+          } else {
+            ./installer/build-msix.ps1 -Platform x64 -Configuration Release
+          }
+
+      - name: Upload MSIX & SHA-256 artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Twofold-Windows-x64-MSIX
+          path: |
+            installer/output/**/*.msix
+            installer/output/**/*.msix.sha256
+
+      - name: Create GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            installer/output/**/*.msix
+            installer/output/**/*.msix.sha256
+          generate_release_notes: true

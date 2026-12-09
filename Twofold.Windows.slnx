@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Twofold.App/Twofold.App.csproj" />
+    <Project Path="src/Twofold.Core/Twofold.Core.csproj" />
+    <Project Path="src/Twofold.Infrastructure/Twofold.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Twofold.Core.Tests/Twofold.Core.Tests.csproj" />
+    <Project Path="tests/Twofold.Integration.Tests/Twofold.Integration.Tests.csproj" />
+    <Project Path="tests/Twofold.Security.Tests/Twofold.Security.Tests.csproj" />
+  </Folder>
+</Solution>

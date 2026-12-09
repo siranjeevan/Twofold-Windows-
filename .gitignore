@@ -1,0 +1,30 @@
+# .NET / Visual Studio / WinUI 3
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+*.trx
+*.coverage
+
+# MSIX & Release Build Outputs
+installer/output/
+AppPackages/
+BundleArtifacts/
+*.msix
+*.msixbundle
+*.appx
+*.appxsym
+*.cer
+*.pfx
+
+# Local User Data / Secrets (never commit)
+*.db
+*.db-wal
+*.db-shm
+*.bin
+*.twofold
+secrets/

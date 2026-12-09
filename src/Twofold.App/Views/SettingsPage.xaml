@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Twofold.App.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel Spacing="18" MaxWidth="680" HorizontalAlignment="Left">
+            <TextBlock Text="Settings" FontSize="26" FontWeight="SemiBold" />
+
+            <!-- Appearance -->
+            <Border Padding="20" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Appearance" FontSize="17" FontWeight="SemiBold" />
+                    <ComboBox x:Name="ThemeComboBox" Header="Application Theme" Width="240" SelectionChanged="ThemeComboBox_SelectionChanged">
+                        <ComboBoxItem Content="Follow System" Tag="System" />
+                        <ComboBoxItem Content="Light" Tag="Light" />
+                        <ComboBoxItem Content="Dark" Tag="Dark" />
+                    </ComboBox>
+                </StackPanel>
+            </Border>
+
+            <!-- Security -->
+            <Border Padding="20" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Security &amp; Windows Hello" FontSize="17" FontWeight="SemiBold" />
+                    <ToggleSwitch x:Name="HelloToggle" Header="Require Windows Hello to unlock Twofold" Toggled="HelloToggle_Toggled" />
+                    <TextBlock x:Name="HelloAvailabilityText" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="Secrets are encrypted per-user with Windows DPAPI and stored separately from SQLite metadata." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Clipboard -->
+            <Border Padding="20" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Clipboard Protection" FontSize="17" FontWeight="SemiBold" />
+                    <ComboBox x:Name="ClipboardComboBox" Header="Auto-clear copied OTP code after" Width="240" SelectionChanged="ClipboardComboBox_SelectionChanged">
+                        <ComboBoxItem Content="15 seconds" Tag="15" />
+                        <ComboBoxItem Content="30 seconds" Tag="30" />
+                        <ComboBoxItem Content="60 seconds" Tag="60" />
+                        <ComboBoxItem Content="Disabled" Tag="0" />
+                    </ComboBox>
+                    <TextBlock Text="Twofold checks that the clipboard still holds your OTP code before clearing it. Note: Clearing the active clipboard cannot guarantee removal from Windows Clipboard History (Win+V) or third-party clipboard managers." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- System Tray & Startup -->
+            <Border Padding="20" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="System Tray &amp; Startup" FontSize="17" FontWeight="SemiBold" />
+                    <ToggleSwitch x:Name="MinimizeTrayToggle" Header="Minimize to system tray when closing window" Toggled="MinimizeTrayToggle_Toggled" />
+                    <ToggleSwitch x:Name="StartupToggle" Header="Launch Twofold at Windows login" Toggled="StartupToggle_Toggled" />
+                    <Button Content="Exit Twofold Completely" Click="ExitApp_Click" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

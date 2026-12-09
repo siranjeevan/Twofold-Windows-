@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Twofold.App (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "Twofold.App (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

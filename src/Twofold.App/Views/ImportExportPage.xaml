@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Twofold.App.Views.ImportExportPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel Spacing="18" MaxWidth="680" HorizontalAlignment="Left">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Import &amp; Export" FontSize="26" FontWeight="SemiBold" />
+                <TextBlock Text="Create an AES-256-GCM encrypted backup protected by a passphrase, or restore accounts from an existing backup." Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- Export Card -->
+            <Border
+                Padding="20"
+                CornerRadius="10"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Export Encrypted Backup" FontSize="17" FontWeight="SemiBold" />
+                    <TextBlock Text="Your passphrase derives an encryption key using PBKDF2-SHA256 (600,000 iterations). Twofold never stores this passphrase." Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <PasswordBox x:Name="ExportPassphraseBox" Header="Backup Passphrase (min 8 characters)" />
+                    <PasswordBox x:Name="ExportConfirmBox" Header="Confirm Passphrase" />
+                    <Button Content="Export .twofold Backup..." Style="{StaticResource AccentButtonStyle}" Click="Export_Click" />
+                </StackPanel>
+            </Border>
+
+            <!-- Restore Card -->
+            <Border
+                Padding="20"
+                CornerRadius="10"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Restore Encrypted Backup" FontSize="17" FontWeight="SemiBold" />
+                    <TextBlock Text="Existing accounts are preserved. Duplicates are skipped automatically." Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <PasswordBox x:Name="RestorePassphraseBox" Header="Backup Passphrase" />
+                    <Button Content="Choose .twofold File &amp; Restore..." Click="Restore_Click" />
+                </StackPanel>
+            </Border>
+
+            <InfoBar x:Name="BackupStatusBar" IsOpen="False" IsClosable="True" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>
