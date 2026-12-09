@@ -65,7 +65,7 @@ public partial class App : Application
         };
         _singleInstance.StartListening();
 
-        string iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
+        string iconPath = ResolveTrayIconPath();
         _trayIcon = new TrayIconManager(iconPath);
         _trayIcon.OpenDashboardRequested += () => dispatcher.TryEnqueue(ShowDashboard);
         _trayIcon.ToggleCompactPopupRequested += () => dispatcher.TryEnqueue(ToggleCompactPopup);
@@ -90,6 +90,26 @@ public partial class App : Application
         {
             _mainWindow.Activate();
         }
+    }
+
+    private static string ResolveTrayIconPath()
+    {
+        bool lightTaskbar = false;
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+                @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            if (key?.GetValue("SystemUsesLightTheme") is int val && val == 1)
+                lightTaskbar = true;
+        }
+        catch { }
+
+        string trayName = lightTaskbar ? "TrayIcon-Black.ico" : "TrayIcon-White.ico";
+        string trayPath = Path.Combine(AppContext.BaseDirectory, "Assets", trayName);
+        if (File.Exists(trayPath))
+            return trayPath;
+
+        return Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
     }
 
     public void ShowDashboard()
